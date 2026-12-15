@@ -7,6 +7,20 @@ CIUDADES_INICIALES = ["Santiago de Compostela", "Madrid", "Barcelona", "Sevilla"
 DIAS_PREVISION = 7
 MAX_CIUDADES = 8
 
+DESCRIPCION_TIEMPO = {
+    0: "Despejado",
+    1: "Mayormente despejado",
+    2: "Parcialmente nuboso",
+    3: "Nublado",
+    45: "Niebla",
+    51: "Llovizna",
+    61: "Lluvia débil",
+    63: "Lluvia moderada",
+    65: "Lluvia fuerte",
+    80: "Chubascos",
+    95: "Tormenta"
+}
+
 def normalizar_ciudades(texto):
     
     ciudadesInciales = texto.split(",")
@@ -43,8 +57,54 @@ def descarcar_prevision(latitud,longitud):
     try:
         response = requests.get(URL_PREVISION,params=params,timeout=10)
         if response.status_code == 200:
-            print
+            return response.json()
     except requests.exceptions.RequestException:
         pass
     return None
     
+
+def formatear_fecha(fecha_iso):
+    partes = fecha_iso.split("-")
+    if len(partes) == 3:
+        return f"{partes[2]}/{partes[1]}/{partes[0]}"
+    return fecha_iso
+
+def construir_ficha(ciudad, prevision):
+    
+    nombre = ciudad.get("name")
+    pais = ciudad.get("pais", ciudad.get("country", "Desconocido"))
+    region = ciudad.get("admin1", "")
+    
+    lat = round(ciudad.get("latitude", 0.0), 2)
+    lon = round(ciudad.get("longitude", 0.0), 2)
+    coordenadas = (lat, lon)
+    
+    daily = prevision.get("daily", {})
+    tiempos_iso = daily.get("time", [])
+    codigos_wmo = daily.get("weather_code", [])
+    tmax_s = daily.get("temperature_2m_max", [])
+    tmin_s = daily.get("temperature_2m_min", [])
+    lluvia_s = daily.get("precipitation_sum", [])
+    
+    dias = []
+    for i in range(len(tiempos_iso)):
+        codigo = codigos_wmo[i] if i < len(codigos_wmo) else 0
+        desc_tiempo = DESCRIPCION_TIEMPO.get(codigo, "Sin descripción")
+        
+        
+        dia_dict = {
+            "fecha": formatear_fecha(tiempos_iso[i]),
+            "tmax": tmax_s[i] if i < len(tmax_s) else 0.0,
+            "tmin": tmin_s[i] if i < len(tmin_s) else 0.0,
+            "lluvia": lluvia_s[i] if i < len(lluvia_s) else 0.0,
+            "tiempo": desc_tiempo
+        }
+        dias.append(dia_dict)
+        
+    return {
+        "nombre": nombre,
+        "pais": pais,
+        "region": region,
+        "coordenadas": coordenadas,
+        "dias": dias
+    }
