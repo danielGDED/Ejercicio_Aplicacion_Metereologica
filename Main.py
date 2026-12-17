@@ -109,6 +109,23 @@ def construir_ficha(ciudad, prevision):
         "dias": dias
     }
     
+def descargar_prevision(latitud, longitud):
+    
+    params = {
+        "latitude": latitud,
+        "longitude": longitud,
+        "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum",
+        "timezone": "auto",
+        "forecast_days": DIAS_PREVISION
+    }
+    try:
+        response = requests.get(URL_PREVISION, params=params, timeout=10)
+        if response.status_code == 200:
+            return response.json()
+    except requests.exceptions.RequestException:
+        pass
+    return None
+
 def temperatura_media(ficha):
     
     suma = 0.0
@@ -148,3 +165,35 @@ def dia_mas_lluvioso(ficha):
             max_lluvia = d["lluvia"]
             fecha_max = d["fecha"]
     return (fecha_max, max_lluvia)
+
+
+#Main 
+
+nombres_iniciales = [c.lower() for c in CIUDADES_INICIALES]
+entrada_usuario = input("¿Deseas añadir más ciudades separadas por comas? (Enter para omitir): ")
+nombres_extra = normalizar_ciudades(entrada_usuario)
+
+todos_nombres = list(nombres_iniciales)
+for n in nombres_extra:
+    if n not in todos_nombres:
+        todos_nombres.append(n)
+
+if len(todos_nombres) > MAX_CIUDADES:
+    todos_nombres = todos_nombres[:MAX_CIUDADES]
+
+ciudades = []
+no_encontradas = []
+
+for nombre in todos_nombres:
+    info_geo = buscar_ciudad(nombre)
+    if info_geo is not None:
+        lat = info_geo.get("latitude")
+        lon = info_geo.get("longitude")
+        prevision = descargar_prevision(lat, lon)
+        if prevision is not None:
+            ficha = construir_ficha(info_geo, prevision)
+            ciudades.append(ficha)
+        else:
+            no_encontradas.append(nombre)
+    else:
+        no_encontradas.append(nombre)
