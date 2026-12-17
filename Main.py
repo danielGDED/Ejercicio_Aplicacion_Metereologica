@@ -151,6 +151,29 @@ def dia_mas_lluvioso(ficha):
     return (fecha_max, max_lluvia)
 
 
+def agrupar_por_tiempo(ficha):
+    grupos = {}
+    for dia in ficha["dias"]:
+        estado = dia["tiempo"]
+        fecha = dia["fecha"]
+        if estado not in grupos:
+            grupos[estado] = []
+        grupos[estado].append(fecha)
+    return grupos
+
+def ranking(ciudades):
+    return sorted(ciudades, key=temperatura_media, reverse=True)
+
+
+def buscar_dias(ficha, texto):
+    patron = texto.strip().lower()
+    encontrados = []
+    if patron:
+        for dia in ficha["dias"]:
+            if patron in dia["tiempo"].lower():
+                encontrados.append(dia)
+    return (len(encontrados) > 0, encontrados)
+
 #Main 
 
 nombres_iniciales = [c.lower() for c in CIUDADES_INICIALES]
