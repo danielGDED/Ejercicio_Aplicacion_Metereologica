@@ -274,7 +274,77 @@ def main():
                 no_encontradas.append(nombre)
         else:
             no_encontradas.append(nombre)
-        
-        
+
+    for fallida in no_encontradas:
+        print(f"AVISO: no se ha podido obtener la previsión de '{fallida}'")
+
+    if not ciudades:
+        print("ERROR: no se ha podido obtener información de ninguna ciudad.")
+        return
+
+    ciudades_ranking = ranking(ciudades)
+
+    print("\nRanking por temperatura media de la semana")
+    for i in range(len(ciudades_ranking)):
+        ficha = ciudades_ranking[i]
+        media = temperatura_media(ficha)
+        minima, maxima = extremos_semana(ficha)
+        lluvia = lluvia_total(ficha)
+        nombre_col = ficha["nombre"].ljust(24)
+        print(
+            f"{i + 1}. {nombre_col} media {media} °C | "
+            f"mín {minima} | máx {maxima} | lluvia {lluvia} mm"
+        )
+
+    mas_calida = ciudades_ranking[0]
+    mas_fria = ciudades_ranking[-1]
+
+    texto_busqueda = input(f"\nBuscar días por tipo de tiempo en {mas_calida['nombre']}: ")
+    hay_resultados, dias_encontrados = buscar_dias(mas_calida, texto_busqueda)
+
+    if hay_resultados:
+        print(
+            f"Búsqueda «{texto_busqueda}» en {mas_calida['nombre']}: "
+            f"{len(dias_encontrados)} día(s)"
+        )
+        fechas_encontradas = []
+        for dia in dias_encontrados:
+            fechas_encontradas.append(dia["fecha"])
+        print("  " + ", ".join(fechas_encontradas))
+    else:
+        print(
+            f"AVISO: no se encontraron días con «{texto_busqueda}» "
+            f"en {mas_calida['nombre']}."
+        )
+
+    mas_lluviosa = ciudades_ranking[0]
+    max_lluvia_semanal = lluvia_total(mas_lluviosa)
+    for ficha in ciudades_ranking:
+        lluvia_actual = lluvia_total(ficha)
+        if lluvia_actual > max_lluvia_semanal:
+            max_lluvia_semanal = lluvia_actual
+            mas_lluviosa = ficha
+
+    fecha_lluvia, cantidad_lluvia = dia_mas_lluvioso(mas_lluviosa)
+
+    print(f"\nObtenidas: {len(ciudades)} | No encontradas: {no_encontradas}")
+    print(
+        f"Más cálida: {mas_calida['nombre']} ({temperatura_media(mas_calida)} °C) | "
+        f"Más fría: {mas_fria['nombre']} ({temperatura_media(mas_fria)} °C)"
+    )
+    print(
+        f"Más lluviosa: {mas_lluviosa['nombre']} ({max_lluvia_semanal} mm) | "
+        f"Día más lluvioso: {fecha_lluvia} ({cantidad_lluvia} mm)"
+    )
+
+    print()
+    grupos_tiempo = agrupar_por_tiempo(mas_calida)
+    for descripcion in grupos_tiempo:
+        fechas_str = ", ".join(grupos_tiempo[descripcion])
+        print(f"{descripcion}: {fechas_str}")
+
+    grafico_comparativo(ciudades)
+    grafico_detalle(mas_calida)
+    plt.show()
 if __name__ == "__main__":
     main()
