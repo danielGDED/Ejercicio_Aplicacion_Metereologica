@@ -45,7 +45,7 @@ def buscar_ciudad(nombre):
         pass
     return None
 
-def descarcar_prevision(latitud,longitud):
+def descargar_prevision(latitud,longitud):
     params = {
         
         "latitude": latitud,
@@ -109,22 +109,6 @@ def construir_ficha(ciudad, prevision):
         "dias": dias
     }
     
-def descargar_prevision(latitud, longitud):
-    
-    params = {
-        "latitude": latitud,
-        "longitude": longitud,
-        "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum",
-        "timezone": "auto",
-        "forecast_days": DIAS_PREVISION
-    }
-    try:
-        response = requests.get(URL_PREVISION, params=params, timeout=10)
-        if response.status_code == 200:
-            return response.json()
-    except requests.exceptions.RequestException:
-        pass
-    return None
 
 def temperatura_media(ficha):
     
