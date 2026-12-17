@@ -130,3 +130,22 @@ def extremos_semana(ficha):
         if d["tmax"] > maxima:
             maxima = d["tmax"]
     return (minima, maxima)
+
+
+
+def lluvia_total(ficha):
+    total = 0.0
+    for d in ficha["dias"]:
+        total += d["lluvia"]
+    return round(total, 1)
+
+def dia_mas_lluvioso(ficha):
+    if not ficha["dias"]:
+        return ("", 0.0)
+    max_lluvia = -1.0
+    fecha_max = ""
+    for d in ficha["dias"]:
+        if d["lluvia"] > max_lluvia:
+            max_lluvia = d["lluvia"]
+            fecha_max = d["fecha"]
+    return (fecha_max, max_lluvia)
