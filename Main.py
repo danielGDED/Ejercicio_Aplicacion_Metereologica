@@ -174,33 +174,42 @@ def buscar_dias(ficha, texto):
                 encontrados.append(dia)
     return (len(encontrados) > 0, encontrados)
 
+
+#PARA LOS GRAFICOS
+
+
+
+
 #Main 
+def main():
 
-nombres_iniciales = [c.lower() for c in CIUDADES_INICIALES]
-entrada_usuario = input("¿Deseas añadir más ciudades separadas por comas? (Enter para omitir): ")
-nombres_extra = normalizar_ciudades(entrada_usuario)
+    nombres_iniciales = [c.lower() for c in CIUDADES_INICIALES]
+    entrada_usuario = input("¿Deseas añadir más ciudades separadas por comas? (Enter para omitir): ")
+    nombres_extra = normalizar_ciudades(entrada_usuario)
 
-todos_nombres = list(nombres_iniciales)
-for n in nombres_extra:
-    if n not in todos_nombres:
-        todos_nombres.append(n)
+    todos_nombres = list(nombres_iniciales)
+    for n in nombres_extra:
+        if n not in todos_nombres:
+            todos_nombres.append(n)
+    if len(todos_nombres) > MAX_CIUDADES:
+        todos_nombres = todos_nombres[:MAX_CIUDADES]
+    ciudades = []
+    no_encontradas = []
 
-if len(todos_nombres) > MAX_CIUDADES:
-    todos_nombres = todos_nombres[:MAX_CIUDADES]
-
-ciudades = []
-no_encontradas = []
-
-for nombre in todos_nombres:
-    info_geo = buscar_ciudad(nombre)
-    if info_geo is not None:
-        lat = info_geo.get("latitude")
-        lon = info_geo.get("longitude")
-        prevision = descargar_prevision(lat, lon)
-        if prevision is not None:
-            ficha = construir_ficha(info_geo, prevision)
-            ciudades.append(ficha)
+    for nombre in todos_nombres:
+        info_geo = buscar_ciudad(nombre)
+        if info_geo is not None:
+            lat = info_geo.get("latitude")
+            lon = info_geo.get("longitude")
+            prevision = descargar_prevision(lat, lon)
+            if prevision is not None:
+                ficha = construir_ficha(info_geo, prevision)
+                ciudades.append(ficha)
+            else:
+                no_encontradas.append(nombre)
         else:
             no_encontradas.append(nombre)
-    else:
-        no_encontradas.append(nombre)
+        
+        
+if __name__ == "__main__":
+    main()
