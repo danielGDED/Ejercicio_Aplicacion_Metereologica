@@ -108,3 +108,25 @@ def construir_ficha(ciudad, prevision):
         "coordenadas": coordenadas,
         "dias": dias
     }
+    
+def temperatura_media(ficha):
+    
+    suma = 0.0
+    dias = ficha["dias"]
+    for d in dias:
+        media_dia = (d["tmax"] + d["tmin"]) / 2
+        suma += media_dia
+    return round(suma / len(dias), 1) if dias else 0.0
+    
+def extremos_semana(ficha):
+    """Devuelve una tupla (minima_absoluta, maxima_absoluta) de la semana."""
+    if not ficha["dias"]:
+        return (0.0, 0.0)
+    minima = ficha["dias"][0]["tmin"]
+    maxima = ficha["dias"][0]["tmax"]
+    for d in ficha["dias"]:
+        if d["tmin"] < minima:
+            minima = d["tmin"]
+        if d["tmax"] > maxima:
+            maxima = d["tmax"]
+    return (minima, maxima)
