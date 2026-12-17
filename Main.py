@@ -119,7 +119,6 @@ def temperatura_media(ficha):
     return round(suma / len(dias), 1) if dias else 0.0
     
 def extremos_semana(ficha):
-    """Devuelve una tupla (minima_absoluta, maxima_absoluta) de la semana."""
     if not ficha["dias"]:
         return (0.0, 0.0)
     minima = ficha["dias"][0]["tmin"]
@@ -130,3 +129,22 @@ def extremos_semana(ficha):
         if d["tmax"] > maxima:
             maxima = d["tmax"]
     return (minima, maxima)
+
+
+
+def lluvia_total(ficha):
+    total = 0.0
+    for d in ficha["dias"]:
+        total += d["lluvia"]
+    return round(total, 1)
+
+def dia_mas_lluvioso(ficha):
+    if not ficha["dias"]:
+        return ("", 0.0)
+    max_lluvia = -1.0
+    fecha_max = ""
+    for d in ficha["dias"]:
+        if d["lluvia"] > max_lluvia:
+            max_lluvia = d["lluvia"]
+            fecha_max = d["fecha"]
+    return (fecha_max, max_lluvia)
