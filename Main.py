@@ -119,7 +119,6 @@ def temperatura_media(ficha):
     return round(suma / len(dias), 1) if dias else 0.0
     
 def extremos_semana(ficha):
-    """Devuelve una tupla (minima_absoluta, maxima_absoluta) de la semana."""
     if not ficha["dias"]:
         return (0.0, 0.0)
     minima = ficha["dias"][0]["tmin"]
