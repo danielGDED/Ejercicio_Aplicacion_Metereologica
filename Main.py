@@ -177,6 +177,71 @@ def buscar_dias(ficha, texto):
 
 #PARA LOS GRAFICOS
 
+def color_temperatura(temperatura):
+    if temperatura >= 30:
+        return "red"
+    elif temperatura >= 20:
+        return "orange"
+    elif temperatura >= 10:
+        return "green"
+    else:
+        return "deepskyblue"
+
+
+def grafico_comparativo(ciudades):
+    ordenadas = ranking(ciudades)
+    nombres = []
+    medias = []
+    colores = []
+
+    for ficha in ordenadas:
+        media = temperatura_media(ficha)
+        nombres.append(ficha["nombre"])
+        medias.append(media)
+        colores.append(color_temperatura(media))
+
+    plt.figure(figsize=(9, 5))
+    plt.bar(nombres, medias, color=colores)
+    plt.title("Temperatura media de la semana por ciudad")
+    plt.ylabel("Temperatura media (°C)")
+    plt.xticks(rotation=15)
+    plt.tight_layout()
+    plt.savefig("comparativa.png")
+
+
+def grafico_detalle(ficha):
+    fechas_cortas = []
+    maximas = []
+    minimas = []
+    lluvias = []
+
+    for dia in ficha["dias"]:
+        fechas_cortas.append(dia["fecha"][:5])
+        maximas.append(dia["tmax"])
+        minimas.append(dia["tmin"])
+        lluvias.append(dia["lluvia"])
+
+    latitud, longitud = ficha["coordenadas"]
+    if ficha["region"]:
+        ubicacion = ficha["region"] + ", " + ficha["pais"]
+    else:
+        ubicacion = ficha["pais"]
+    titulo = f"{ficha['nombre']} ({ubicacion}) · {latitud}, {longitud}"
+
+    fig, eje_temp = plt.subplots(figsize=(9, 5))
+    eje_temp.plot(fechas_cortas, maximas, color="red", marker="o", label="Máxima")
+    eje_temp.plot(fechas_cortas, minimas, color="blue", marker="o", label="Mínima")
+    eje_temp.set_ylabel("Temperatura (°C)")
+    eje_temp.set_title(titulo)
+    eje_temp.legend(loc="center left")
+
+    eje_lluvia = eje_temp.twinx()
+    eje_lluvia.bar(fechas_cortas, lluvias, color="skyblue", alpha=0.4, width=0.4)
+    eje_lluvia.set_ylabel("Lluvia (mm)")
+
+    fig.tight_layout()
+    nombre_fichero = "detalle_" + ficha["nombre"].lower().replace(" ", "_") + ".png"
+    plt.savefig(nombre_fichero)
 
 
 
