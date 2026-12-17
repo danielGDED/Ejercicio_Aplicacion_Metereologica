@@ -45,7 +45,7 @@ def buscar_ciudad(nombre):
         pass
     return None
 
-def descarcar_prevision(latitud,longitud):
+def descargar_prevision(latitud,longitud):
     params = {
         
         "latitude": latitud,
@@ -109,6 +109,7 @@ def construir_ficha(ciudad, prevision):
         "dias": dias
     }
     
+
 def temperatura_media(ficha):
     
     suma = 0.0
@@ -148,3 +149,58 @@ def dia_mas_lluvioso(ficha):
             max_lluvia = d["lluvia"]
             fecha_max = d["fecha"]
     return (fecha_max, max_lluvia)
+
+
+def agrupar_por_tiempo(ficha):
+    grupos = {}
+    for dia in ficha["dias"]:
+        estado = dia["tiempo"]
+        fecha = dia["fecha"]
+        if estado not in grupos:
+            grupos[estado] = []
+        grupos[estado].append(fecha)
+    return grupos
+
+def ranking(ciudades):
+    return sorted(ciudades, key=temperatura_media, reverse=True)
+
+
+def buscar_dias(ficha, texto):
+    patron = texto.strip().lower()
+    encontrados = []
+    if patron:
+        for dia in ficha["dias"]:
+            if patron in dia["tiempo"].lower():
+                encontrados.append(dia)
+    return (len(encontrados) > 0, encontrados)
+
+#Main 
+
+nombres_iniciales = [c.lower() for c in CIUDADES_INICIALES]
+entrada_usuario = input("¿Deseas añadir más ciudades separadas por comas? (Enter para omitir): ")
+nombres_extra = normalizar_ciudades(entrada_usuario)
+
+todos_nombres = list(nombres_iniciales)
+for n in nombres_extra:
+    if n not in todos_nombres:
+        todos_nombres.append(n)
+
+if len(todos_nombres) > MAX_CIUDADES:
+    todos_nombres = todos_nombres[:MAX_CIUDADES]
+
+ciudades = []
+no_encontradas = []
+
+for nombre in todos_nombres:
+    info_geo = buscar_ciudad(nombre)
+    if info_geo is not None:
+        lat = info_geo.get("latitude")
+        lon = info_geo.get("longitude")
+        prevision = descargar_prevision(lat, lon)
+        if prevision is not None:
+            ficha = construir_ficha(info_geo, prevision)
+            ciudades.append(ficha)
+        else:
+            no_encontradas.append(nombre)
+    else:
+        no_encontradas.append(nombre)
